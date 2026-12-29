@@ -102,7 +102,8 @@ A light Blogger theme for content blogs: articles, summaries, a personal journal
 
 - Dark and light modes with a single toggle, remembered in `localStorage`.
 - Reading time computed from the post body.
-- Code blocks with a language label, a copy button and light syntax highlighting.
+- Code blocks with a language label, a copy button and light syntax highlighting. If a code block has no
+  `language-*` class, the theme detects bash, javascript, python or html from the code itself.
 - Author box, share links, previous/next navigation and a series box built from the post's first label.
 - Arabic-first: RTL by default, logical CSS properties, no negative letter-spacing so Arabic letters keep their joins.
 - No external fonts, scripts or trackers.
