@@ -82,11 +82,6 @@
   <Variable name="code.background.color" description="Code background color" type="color" default="#0b1324" value="#0b1324"/>
   <Variable name="code.border.color" description="Code border color" type="color" default="#1e2a44" value="#1e2a44"/>
 </Group>
-
-<Group description="External link redirect">
-  <Variable name="redirect.enabled" description="External link warning (0 = off, 1 = on)" type="length" min="0px" max="1px" default="1px" value="1px"/>
-  <Variable name="redirect.delay" description="Redirect countdown (seconds)" type="length" min="0px" max="10px" default="3px" value="3px"/>
-</Group>
 */
 
 /* ===== tokens ===== */
@@ -103,8 +98,6 @@
   --code-border: $(code.border.color);
   --wrap: $(page.width);
   --measure: $(content.width);
-  --rdx-on: $(redirect.enabled);
-  --rdx-delay: $(redirect.delay);
   --radius: $(radius);
   --mark: rgba(37,99,235,.16);
   --tok-key: #22d3ee;
@@ -396,22 +389,6 @@ body#layout .theme-toggle,body#layout .skip{display:none!important}
   .post-body h2{font-size:1.3125rem;margin-top:32px}
   .item-title{font-size:1.0625rem}
 }
-/* ===== external link redirect screen ===== */
-.rdx{position:fixed;inset:0;z-index:9999;display:none;align-items:center;justify-content:center;padding:24px;background:rgba(8,12,22,.72)}
-.rdx[data-open="1"]{display:flex}
-.rdx-panel{width:100%;max-width:520px;background:var(--surface);color:var(--text);border:1px solid var(--border);border-radius:var(--radius);padding:28px 26px;box-shadow:0 24px 60px rgba(0,0,0,.35);text-align:center}
-.rdx-k{margin:0 0 6px;font-size:.8125rem;font-weight:700;color:var(--muted)}
-.rdx-host{margin:0 0 4px;font-size:1.5rem;font-weight:800;color:var(--text);word-break:break-all}
-.rdx-url{margin:0 0 18px;font-size:.8125rem;color:var(--muted);word-break:break-all;direction:ltr}
-.rdx-count{margin:0 0 18px;font-size:.9375rem;color:var(--text)}
-.rdx-count b{font-size:1.25rem;color:var(--accent)}
-.rdx-actions{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
-.rdx-go{display:inline-block;background:var(--accent);color:#fff;text-decoration:none;font-weight:700;padding:11px 22px;border-radius:10px}
-.rdx-go:hover{opacity:.92;color:#fff}
-.rdx-back{display:inline-block;background:transparent;color:var(--text);border:1px solid var(--border);font-weight:700;padding:11px 22px;border-radius:10px;cursor:pointer;font-family:inherit;font-size:inherit}
-.rdx-msg{margin:0 0 18px;font-size:.9375rem;color:#f87171;font-weight:700}
-body.rdx-open{overflow:hidden}
-
 ]]></b:skin>
 
 <b:template-skin><![CDATA[
@@ -428,7 +405,7 @@ body#layout .head-inner,body#layout .foot-inner{display:block!important}
 
 <header class='site-head'>
   <div class='wrap head-inner'>
-    <b:section class='site-brand' id='header' maxwidgets='1' name='Header' showaddelement='no'>
+    <b:section class='site-brand' id='header' maxwidgets='1' name='Header' showaddelement='yes'>
       <b:widget id='Header1' locked='true' title='Header' type='Header' version='2' visible='true'>
         <b:widget-settings>
           <b:widget-setting name='displayUrl'/>
@@ -465,7 +442,7 @@ body#layout .head-inner,body#layout .foot-inner{display:block!important}
       </b:widget>
     </b:section>
 
-    <b:section class='header-nav' id='nav' maxwidgets='1' name='Navigation Menu' showaddelement='no'>
+    <b:section class='header-nav' id='nav' maxwidgets='1' name='Navigation Menu' showaddelement='yes'>
       <b:widget id='LinkList1' locked='false' title='' type='LinkList' version='2' visible='true'>
         <b:widget-settings>
           <b:widget-setting name='sorting'>NONE</b:widget-setting>
@@ -492,7 +469,7 @@ body#layout .head-inner,body#layout .foot-inner{display:block!important}
 </header>
 
 <main class='wrap' id='main'>
-  <b:section class='main-posts' id='main-posts' name='Posts' showaddelement='no'>
+  <b:section class='main-posts' id='main-posts' name='Posts' showaddelement='yes'>
     <b:widget id='Blog1' locked='true' title='Posts' type='Blog' version='2' visible='true'>
       <b:widget-settings>
         <b:widget-setting name='showDateHeader'>false</b:widget-setting>
@@ -711,20 +688,6 @@ body#layout .head-inner,body#layout .foot-inner{display:block!important}
   </div>
 </footer>
 
-<div class='rdx' id='rdx' data-open='0' role='dialog' aria-modal='true' aria-labelledby='rdx-host'>
-  <div class='rdx-panel'>
-    <p class='rdx-k'>أنت على وشك مغادرة هذه المدونة</p>
-    <p class='rdx-host' id='rdx-host'/>
-    <p class='rdx-url' id='rdx-url'/>
-    <p class='rdx-count' id='rdx-count'/>
-    <p class='rdx-msg' id='rdx-msg' hidden='hidden'/>
-    <div class='rdx-actions'>
-      <a class='rdx-go' href='#' id='rdx-go' rel='noopener noreferrer'>اذهب الآن</a>
-      <button class='rdx-back' id='rdx-back' type='button'>رجوع</button>
-    </div>
-  </div>
-</div>
-
 <script type='text/javascript'>
 //<![CDATA[
 (function () {
@@ -879,109 +842,6 @@ body#layout .head-inner,body#layout .foot-inner{display:block!important}
     sc.src = '/feeds/posts/summary/-/' + encodeURIComponent(label) + '?alt=json-in-script&max-results=20&callback=renderSeries';
     document.body.appendChild(sc);
   }
-
-  /* ---- external link redirect screen ---- */
-  (function () {
-    var screen = document.getElementById('rdx');
-    if (!screen) { return; }
-    var cs = window.getComputedStyle(document.documentElement);
-    function num(name, fallback) {
-      var v = parseFloat(cs.getPropertyValue(name));
-      return isNaN(v) ? fallback : v;
-    }
-    var isOn = num('--rdx-on', 1) >= 1;
-    var delay = Math.max(0, Math.round(num('--rdx-delay', 3)));
-    var hostEl = document.getElementById('rdx-host');
-    var urlEl = document.getElementById('rdx-url');
-    var countEl = document.getElementById('rdx-count');
-    var msgEl = document.getElementById('rdx-msg');
-    var goEl = document.getElementById('rdx-go');
-    var backEl = document.getElementById('rdx-back');
-    var ticker = null;
-
-    function noindex() {
-      if (document.querySelector('meta[name="robots"][data-rdx]')) { return; }
-      var m = document.createElement('meta');
-      m.setAttribute('name', 'robots');
-      m.setAttribute('content', 'noindex,nofollow');
-      m.setAttribute('data-rdx', '1');
-      document.head.appendChild(m);
-    }
-    function parse(raw) {
-      var p = null;
-      try { p = new URL(raw, location.href); } catch (e) { return null; }
-      if (p.protocol !== 'http:' && p.protocol !== 'https:') { return null; }
-      return p;
-    }
-    function close() {
-      if (ticker) { clearInterval(ticker); ticker = null; }
-      screen.setAttribute('data-open', '0');
-      document.body.classList.remove('rdx-open');
-    }
-    function reject(raw) {
-      noindex();
-      hostEl.textContent = 'رابط غير صالح';
-      urlEl.textContent = String(raw).slice(0, 300);
-      countEl.textContent = '';
-      msgEl.removeAttribute('hidden');
-      msgEl.textContent = 'الصفحة تقبل روابط http و https فقط، ولا تحول أي نوع آخر.';
-      goEl.setAttribute('hidden', 'hidden');
-      screen.setAttribute('data-open', '1');
-      document.body.classList.add('rdx-open');
-      if (backEl) { backEl.focus(); }
-    }
-    function open(p) {
-      noindex();
-      hostEl.textContent = p.host;
-      urlEl.textContent = p.href;
-      msgEl.setAttribute('hidden', 'hidden');
-      goEl.removeAttribute('hidden');
-      goEl.setAttribute('href', p.href);
-      goEl.setAttribute('rel', 'noopener noreferrer');
-      screen.setAttribute('data-open', '1');
-      document.body.classList.add('rdx-open');
-      var left = delay;
-      if (ticker) { clearInterval(ticker); ticker = null; }
-      if (left <= 0) { location.replace(p.href); return; }
-      countEl.textContent = '';
-      var b = document.createElement('b');
-      b.textContent = String(left);
-      countEl.appendChild(document.createTextNode('سيتم تحويلك بعد '));
-      countEl.appendChild(b);
-      countEl.appendChild(document.createTextNode(' ثانية'));
-      ticker = setInterval(function () {
-        left = left - 1;
-        if (left <= 0) { clearInterval(ticker); ticker = null; location.replace(p.href); return; }
-        b.textContent = String(left);
-      }, 1000);
-      if (backEl) { backEl.focus(); }
-    }
-    if (backEl) { backEl.addEventListener('click', function () { close(); }); }
-
-    if (isOn) {
-      document.addEventListener('click', function (e) {
-        if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) { return; }
-        var a = e.target && e.target.closest ? e.target.closest('a[href]') : null;
-        if (!a || a.id === 'rdx-go') { return; }
-        var raw = a.getAttribute('href');
-        if (!raw || raw.charAt(0) === '#' || /^(mailto:|tel:|javascript:|data:|file:|vbscript:)/i.test(raw)) { return; }
-        var p = parse(raw);
-        if (!p || p.host === location.host) { return; }
-        e.preventDefault();
-        open(p);
-      }, false);
-    }
-
-    var raw2 = null;
-    try { raw2 = new URLSearchParams(location.search).get('go'); } catch (e) { raw2 = null; }
-    if (raw2) {
-      var p2 = parse(raw2);
-      if (!p2) { reject(raw2); }
-      else if (p2.host === location.host) { location.replace(p2.href); }
-      else { open(p2); }
-    }
-  })();
-
 })();
 //]]>
 </script>
