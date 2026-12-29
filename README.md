@@ -132,3 +132,5 @@ When a visitor clicks a link that points outside your blog, the theme shows a re
 - The same screen answers `?go=<url>` on any page of the blog, which is useful for links you write by hand.
 
 Default is on with a 3 second countdown. If you never link outside your blog, turn it off.
+
+![Redirect screen](redirect-screen.png)
