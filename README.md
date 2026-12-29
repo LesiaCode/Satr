@@ -116,3 +116,19 @@ A light Blogger theme for content blogs: articles, summaries, a personal journal
 ## License
 
 MIT. See `LICENSE`.
+
+---
+
+## External link redirect (1.1)
+
+When a visitor clicks a link that points outside your blog, the theme shows a redirect screen inside the blog before sending them on.
+
+- **Turn it on** from Customize → **External link redirect**: `redirect.enabled` (0 = off, 1 = on) and `redirect.delay` (countdown in seconds, 0–10).
+- The screen shows the destination domain in large type, the full URL, a countdown, **اذهب الآن / Go now** and **رجوع / Back**.
+- Only `http` and `https` destinations are accepted. Any other scheme (`javascript:`, `data:`, `file:`, `vbscript:`) shows an error and no link.
+- Links on your own blog domain, `mailto:`, `tel:` and `#anchor` links are never intercepted.
+- The outgoing link carries `rel="noopener noreferrer"`, and the page adds `<meta name="robots" content="noindex,nofollow">` so search engines do not index it as a redirect page.
+- Destination text is written with `textContent`; nothing from the URL is ever injected as HTML.
+- The same screen answers `?go=<url>` on any page of the blog, which is useful for links you write by hand.
+
+Default is on with a 3 second countdown. If you never link outside your blog, turn it off.
