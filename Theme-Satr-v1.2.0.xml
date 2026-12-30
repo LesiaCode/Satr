@@ -1,0 +1,1058 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE html>
+<html b:css='false' b:defaultwidgetversion='2' b:layoutsVersion='3' b:responsive='true' b:templateVersion='3.0.0' expr:dir='data:blog.languageDirection' expr:lang='data:blog.locale.language' xmlns='http://www.w3.org/1999/xhtml' xmlns:b='http://www.google.com/2005/gml/b' xmlns:data='http://www.google.com/2005/gml/data' xmlns:expr='http://www.google.com/2005/gml/expr'>
+<head>
+  <meta charset='UTF-8'/>
+  <meta content='width=device-width, initial-scale=1' name='viewport'/>
+  <b:include data='blog' name='all-head-content'/>
+
+  <b:if cond='data:view.isHomepage'>
+    <title><data:blog.title/></title>
+  <b:elseif cond='data:view.isError'/>
+    <title>404 - <data:blog.title/></title>
+  <b:else/>
+    <title><data:view.title/> - <data:blog.title/></title>
+  </b:if>
+
+  <b:if cond='!data:view.isError'>
+    <link expr:href='data:view.url.canonical' rel='canonical'/>
+  </b:if>
+
+  <b:if cond='data:view.description'>
+    <meta expr:content='data:view.description.escaped' name='description'/>
+    <meta expr:content='data:view.description.escaped' property='og:description'/>
+    <meta expr:content='data:view.description.escaped' name='twitter:description'/>
+  </b:if>
+  <meta expr:content='data:view.title.escaped' property='og:title'/>
+  <meta expr:content='data:blog.title' property='og:site_name'/>
+  <meta expr:content='data:blog.locale.language' property='og:locale'/>
+  <meta expr:content='data:view.url.canonical' property='og:url'/>
+  <meta expr:content='data:view.isPost ? &quot;article&quot; : &quot;website&quot;' property='og:type'/>
+
+  <b:if cond='data:view.featuredImage'>
+    <meta expr:content='data:view.featuredImage' property='og:image'/>
+    <meta expr:content='data:view.featuredImage' name='twitter:image'/>
+  <b:else/>
+    <b:if cond='data:skin.vars.share_image'>
+      <meta expr:content='data:skin.vars.share_image' property='og:image'/>
+      <meta expr:content='data:skin.vars.share_image' name='twitter:image'/>
+    </b:if>
+  </b:if>
+
+  <meta content='summary_large_image' name='twitter:card'/>
+  <meta expr:content='data:view.title.escaped' name='twitter:title'/>
+
+  <b:if cond='data:view.isPost and data:post.date'>
+    <meta expr:content='data:post.date.iso8601' property='article:published_time'/>
+  </b:if>
+
+  <b:if cond='data:view.isHomepage'>
+    <script type='application/ld+json'>
+      {
+        "@context": "https://schema.org",
+        "@type": "WebSite",
+        "name": "<data:blog.title.jsonEscaped/>",
+        "url": "<data:blog.homepageUrl.canonical.jsonEscaped/>"
+      }
+    </script>
+  </b:if>
+
+<b:skin><![CDATA[/*
+<Variable default="" description="Default share image URL" name="share.image" type="string" value=""/>
+<Group description="Colors">
+  <Variable name="keycolor" description="Main Color" type="color" default="#2563eb" value="#2563eb"/>
+  <Variable name="accent2.color" description="Secondary color" type="color" default="#06b6d4" value="#06b6d4"/>
+</Group>
+<Group description="Dark mode">
+  <Variable name="dark.background.color" description="Background Color" type="color" default="#0f172a" value="#0f172a"/>
+  <Variable name="dark.surface.color" description="Surface color" type="color" default="#16203a" value="#16203a"/>
+  <Variable name="dark.text.color" description="Text Color" type="color" default="#e8eefb" value="#e8eefb"/>
+  <Variable name="dark.muted.color" description="Muted text color" type="color" default="#8b9bb4" value="#8b9bb4"/>
+  <Variable name="dark.border.color" description="Border Color" type="color" default="#24304a" value="#24304a"/>
+</Group>
+<Group description="Light mode">
+  <Variable name="light.background.color" description="Background color" type="color" default="#ffffff" value="#ffffff"/>
+  <Variable name="light.surface.color" description="Card background color" type="color" default="#f7f9fc" value="#f7f9fc"/>
+  <Variable name="light.text.color" description="Text color" type="color" default="#0f172a" value="#0f172a"/>
+  <Variable name="light.muted.color" description="Secondary text color" type="color" default="#5f7089" value="#5f7089"/>
+  <Variable name="light.border.color" description="Separator Color" type="color" default="#e3e8f0" value="#e3e8f0"/>
+</Group>
+<Group description="Fonts and widths">
+  <Variable name="body.text.font" description="Font" type="font" default="17px system-ui, -apple-system, Segoe UI, Noto Naskh Arabic, Noto Sans Arabic, Tahoma, Arial, sans-serif" value="17px system-ui, -apple-system, Segoe UI, Noto Naskh Arabic, Noto Sans Arabic, Tahoma, Arial, sans-serif"/>
+  <Variable name="code.font" description="Code font" type="font" default="14px ui-monospace, SFMono-Regular, Menlo, Consolas, Liberation Mono, monospace" value="14px ui-monospace, SFMono-Regular, Menlo, Consolas, Liberation Mono, monospace"/>
+  <Variable name="content.width" description="Content width" type="length" min="480px" max="900px" default="700px" value="700px"/>
+  <Variable name="page.width" description="Content margin" type="length" min="760px" max="1400px" default="1080px" value="1080px"/>
+  <Variable name="radius" description="Post border radius" type="length" min="0" max="24px" default="12px" value="12px"/>
+</Group>
+<Group description="Code block">
+  <Variable name="code.background.color" description="Code background color" type="color" default="#0b1324" value="#0b1324"/>
+  <Variable name="code.border.color" description="Code border color" type="color" default="#1e2a44" value="#1e2a44"/>
+</Group>
+
+<Group description="External link redirect">
+  <Variable name="redirect.enabled" description="External link warning (0 = off, 1 = on)" type="length" min="0px" max="1px" default="1px" value="1px"/>
+  <Variable name="redirect.delay" description="Redirect countdown (seconds)" type="length" min="0px" max="10px" default="3px" value="3px"/>
+</Group>
+*/
+
+/* ===== tokens ===== */
+:root{
+  --accent: $(keycolor);
+  --accent-2: $(accent2.color);
+  --bg: $(dark.background.color);
+  --surface: $(dark.surface.color);
+  --text: $(dark.text.color);
+  --muted: $(dark.muted.color);
+  --border: $(dark.border.color);
+  --border-soft: $(dark.border.color);
+  --code-bg: $(code.background.color);
+  --code-border: $(code.border.color);
+  --wrap: $(page.width);
+  --measure: $(content.width);
+  --rdx-on: $(redirect.enabled);
+  --rdx-delay: $(redirect.delay);
+  --radius: $(radius);
+  --mark: rgba(37,99,235,.16);
+  --tok-key: #22d3ee;
+  --tok-str: #a7e05a;
+  --tok-num: #fbbf24;
+  --tok-com: #6b7c96;
+  --tok-fn: #7fb2ff;
+  --tok-punc: #93a4bd;
+  color-scheme: dark;
+}
+html[data-theme='light']{
+  --accent: $(keycolor);
+  --accent-2: $(accent2.color);
+  --bg: $(light.background.color);
+  --surface: $(light.surface.color);
+  --text: $(light.text.color);
+  --muted: $(light.muted.color);
+  --border: $(light.border.color);
+  --border-soft: $(light.border.color);
+  --mark: rgba(37,99,235,.10);
+  color-scheme: light;
+}
+
+*{box-sizing:border-box}
+html{background:var(--bg)}
+body{
+  margin:0;
+  font:$(body.text.font);
+  line-height:1.95;
+  background:var(--bg);
+  color:var(--text);
+  -webkit-font-smoothing:antialiased;
+}
+img{max-width:100%;height:auto}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline;text-underline-offset:3px}
+::selection{background:var(--mark)}
+h1,h2,h3,h4{line-height:1.45}
+
+.wrap{max-width:var(--wrap);margin-inline:auto;padding-inline:22px}
+.skip{position:absolute;inset-block-start:-100px;inset-inline-start:12px;background:var(--accent);color:#fff;padding:10px 16px;border-radius:8px;z-index:60}
+.skip:focus{inset-block-start:12px}
+
+/* ===== header ===== */
+.site-head{
+  position:sticky;inset-block-start:0;z-index:40;
+  background:var(--bg);
+  border-block-end:1px solid var(--border-soft);
+}
+.head-inner{display:flex;align-items:center;gap:20px;min-height:64px;flex-wrap:wrap}
+.site-head .widget{margin:0}
+.wordmark{
+  display:inline-flex;align-items:center;gap:9px;
+  font-weight:800;font-size:1.0625rem;color:var(--text);
+}
+.wordmark:hover{text-decoration:none;color:var(--text)}
+.wordmark img{max-height:34px;width:auto;display:block}
+.mark{
+  width:22px;height:22px;border-radius:7px;flex:0 0 auto;
+  background:linear-gradient(135deg,var(--accent),var(--accent-2));
+  display:inline-block;
+}
+.site-head h1.wordmark{margin:0;font-size:1.0625rem}
+
+.main-nav{margin-inline-start:auto}
+.main-nav ul{display:flex;align-items:center;gap:2px;list-style:none;margin:0;padding:0}
+.main-nav a{
+  display:inline-block;color:var(--text);opacity:.78;
+  font-size:.9375rem;font-weight:600;padding:7px 11px;border-radius:8px;
+}
+.main-nav a:hover{opacity:1;background:var(--surface);text-decoration:none}
+
+.theme-toggle{
+  width:36px;height:36px;display:inline-grid;place-items:center;
+  border:1px solid var(--border);border-radius:10px;background:transparent;
+  color:var(--text);opacity:.85;cursor:pointer;padding:0;
+}
+.theme-toggle:hover{opacity:1;border-color:var(--muted)}
+.theme-toggle svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.theme-toggle .sun{display:none}
+html[data-theme='light'] .theme-toggle .sun{display:block}
+html[data-theme='light'] .theme-toggle .moon{display:none}
+
+/* ===== page intro ===== */
+.page-intro{padding:58px 0 30px;max-width:var(--measure)}
+.page-intro h1{margin:0 0 10px;font-size:clamp(1.6rem,3.4vw,2.4rem);font-weight:800}
+.page-intro p{margin:0;color:var(--muted);max-width:var(--measure)}
+.page-intro-text{font-size:1.0625rem}
+
+/* ===== post list ===== */
+.post-list{border-block-start:1px solid var(--border-soft);margin-bottom:48px}
+.post-list .item{
+  display:block;padding:24px 0;border-block-end:1px solid var(--border-soft);color:inherit;
+}
+.post-list .item:hover{text-decoration:none}
+.post-list .item:hover .item-title{color:var(--accent)}
+.item-meta{
+  display:flex;align-items:center;flex-wrap:wrap;gap:9px;
+  font-size:.8125rem;color:var(--muted);margin-bottom:7px;
+  font-variant-numeric:tabular-nums;
+}
+.dot-sep{width:3px;height:3px;border-radius:50%;background:var(--border);display:inline-block}
+.chip{
+  font-size:.75rem;font-weight:700;color:var(--accent-2);
+  border:1px solid var(--border);border-radius:999px;padding:1px 9px;
+}
+.item-title{margin:0 0 6px;font-size:1.1875rem;font-weight:700;transition:color .15s ease}
+.item-excerpt{margin:0;color:var(--muted);font-size:.9375rem;line-height:1.85;max-width:62ch}
+
+.pager{display:flex;justify-content:space-between;gap:14px;padding:0 0 64px}
+.pager a{
+  font-size:.9375rem;font-weight:600;color:var(--text);
+  border:1px solid var(--border);border-radius:10px;padding:9px 16px;
+}
+.pager a:hover{border-color:var(--muted);text-decoration:none}
+
+/* ===== single post ===== */
+.post{padding:40px 0 0}
+.crumbs{display:flex;align-items:center;gap:8px;font-size:.8125rem;color:var(--muted);margin-bottom:16px;max-width:var(--measure);flex-wrap:wrap}
+.crumbs a{color:var(--muted)}
+.crumbs a:hover{color:var(--accent)}
+.crumbs span{opacity:.55}
+.post-title{margin:0 0 14px;font-size:clamp(1.55rem,3.2vw,2.3rem);font-weight:800;max-width:var(--measure);text-wrap:balance}
+.post-meta{
+  display:flex;align-items:center;flex-wrap:wrap;gap:9px;
+  font-size:.8125rem;color:var(--muted);font-variant-numeric:tabular-nums;
+  padding-bottom:24px;border-block-end:1px solid var(--border-soft);margin-bottom:30px;
+  max-width:var(--measure);
+}
+.post-body{max-width:var(--measure)}
+.post-body p{margin:0 0 22px;color:var(--text);opacity:.92}
+.post-body h2{margin:42px 0 14px;font-size:1.5rem;font-weight:800}
+.post-body h3{margin:30px 0 10px;font-size:1.1875rem;font-weight:700}
+.post-body ul,.post-body ol{margin:0 0 22px;padding-inline-start:22px}
+.post-body li{margin-bottom:8px}
+.post-body img{border-radius:var(--radius)}
+.post-body blockquote{
+  margin:0 0 22px;padding:2px 18px;border-inline-start:3px solid var(--accent-2);
+  color:var(--muted);
+}
+.post-body table{width:100%;border-collapse:collapse;margin:0 0 22px;font-size:.9375rem}
+.post-body th,.post-body td{border:1px solid var(--border);padding:8px 12px;text-align:start}
+.post-body :not(pre) > code{
+  font-family:ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;font-size:.86em;
+  direction:ltr;unicode-bidi:isolate;
+  background:var(--surface);border:1px solid var(--border);
+  padding:2px 6px;border-radius:6px;color:var(--text);
+}
+.post-labels{display:flex;flex-wrap:wrap;gap:8px;margin:30px 0 0;max-width:var(--measure)}
+.post-labels a{
+  font-size:.8125rem;font-weight:600;color:var(--muted);
+  border:1px solid var(--border);border-radius:999px;padding:3px 12px;
+}
+.post-labels a:hover{color:var(--accent);border-color:var(--accent);text-decoration:none}
+
+/* ===== code block ===== */
+.code{
+  margin:0 0 24px;border:1px solid var(--code-border);border-radius:var(--radius);
+  background:var(--code-bg);overflow:hidden;direction:ltr;text-align:left;
+}
+html[data-theme='light'] .code{
+  box-shadow:0 0 0 1px rgba(15,23,42,.06), 0 10px 26px -18px rgba(15,23,42,.45);
+}
+.code-bar{
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+  padding:7px 10px 7px 14px;border-block-end:1px solid var(--code-border);
+  background:rgba(255,255,255,.03);
+}
+.code-lang{
+  font-family:ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size:.6875rem;letter-spacing:.09em;text-transform:uppercase;color:#7d8fab;
+}
+.code-copy{
+  font-family:inherit;font-size:.75rem;font-weight:600;
+  color:#9fb0c9;background:transparent;border:1px solid #2a3854;
+  border-radius:7px;padding:4px 10px;cursor:pointer;
+}
+.code-copy:hover{color:#e8eefb;border-color:#3b4d6e}
+.post-body pre{
+  margin:0;padding:16px 18px;overflow-x:auto;
+  font:$(code.font);line-height:1.75;color:#e8eefb;tab-size:2;
+  background:var(--code-bg);border-radius:var(--radius);
+}
+.code pre{border-radius:0}
+.post-body pre::-webkit-scrollbar{height:8px}
+.post-body pre::-webkit-scrollbar-thumb{background:#2a3854;border-radius:99px}
+.tok-k{color:var(--tok-key)}
+.tok-s{color:var(--tok-str)}
+.tok-n{color:var(--tok-num)}
+.tok-c{color:var(--tok-com);font-style:italic}
+.tok-f{color:var(--tok-fn)}
+.tok-p{color:var(--tok-punc)}
+
+/* ===== series ===== */
+.series{
+  margin:32px 0 0;border:1px solid var(--border);border-radius:var(--radius);
+  background:var(--surface);padding:16px 18px;max-width:var(--measure);
+}
+.series-k{margin:0 0 10px;font-size:.8125rem;font-weight:700;color:var(--accent-2)}
+.series ol{margin:0;padding-inline-start:20px;font-size:.9375rem}
+.series li{margin-bottom:6px;color:var(--muted)}
+.series li.is-current{color:var(--text);font-weight:700}
+.series a{color:var(--muted)}
+.series a:hover{color:var(--accent)}
+
+/* ===== share ===== */
+.share{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:34px 0 0;max-width:var(--measure)}
+.share-label{font-size:.8125rem;color:var(--muted);font-weight:600}
+.share-btn{
+  width:38px;height:38px;display:inline-grid;place-items:center;
+  border:1px solid var(--border);border-radius:10px;background:transparent;
+  color:var(--text);opacity:.8;cursor:pointer;padding:0;
+  transition:background .15s ease,border-color .15s ease,color .15s ease,opacity .15s ease;
+}
+.share-btn svg{width:18px;height:18px;fill:currentColor;display:block}
+.share-btn:hover{color:#fff;border-color:transparent;opacity:1;text-decoration:none}
+.share-btn.tw:hover{background:#000}
+.share-btn.fb:hover{background:#1877F2}
+.share-btn.tg:hover{background:#26A5E4}
+.share-btn.wa:hover{background:#25D366}
+.share-btn.cp:hover{background:var(--muted);color:#fff}
+
+/* ===== author ===== */
+.author{
+  display:flex;gap:14px;align-items:flex-start;
+  margin:32px 0 0;padding:16px 18px;max-width:var(--measure);
+  border:1px solid var(--border);border-radius:var(--radius);background:var(--surface);
+}
+.author-avatar{
+  width:44px;height:44px;border-radius:50%;flex:0 0 auto;overflow:hidden;
+  display:grid;place-items:center;color:#fff;font-weight:800;
+  background:linear-gradient(135deg,var(--accent),var(--accent-2));
+}
+.author-avatar img{width:100%;height:100%;object-fit:cover;display:block}
+.author-name{font-weight:700;font-size:.9375rem;color:var(--text);display:block}
+.author-bio{margin:2px 0 0;font-size:.875rem;color:var(--muted);line-height:1.8}
+.author-link{display:inline-block;margin-top:6px;font-size:.8125rem;font-weight:600;color:var(--accent-2)}
+
+/* ===== prev / next ===== */
+.pn{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:34px 0 0;max-width:var(--measure)}
+.pn a{border:1px solid var(--border);border-radius:var(--radius);padding:13px 16px;color:var(--text)}
+.pn a:hover{border-color:var(--muted);text-decoration:none}
+.pn-k{display:block;font-size:.75rem;color:var(--muted);margin-bottom:3px}
+.pn-t{display:block;font-size:.9375rem;font-weight:700;line-height:1.6}
+.pn .next{text-align:end}
+
+/* ===== comments ===== */
+.comments{margin:44px 0 0;max-width:var(--measure)}
+.comments h3{font-size:1.125rem;margin:0 0 16px}
+.comment{
+  border:1px solid var(--border);border-radius:var(--radius);
+  padding:12px 16px;margin-bottom:12px;background:var(--surface);
+}
+.comment-author{font-weight:700;font-size:.9375rem}
+.comment-date{font-size:.75rem;color:var(--muted);margin-inline-start:8px}
+.comment-body{margin:6px 0 0;font-size:.9375rem}
+.comment-form{border:0;width:100%;border-radius:var(--radius);background:var(--surface)}
+
+/* ===== footer ===== */
+.site-foot{
+  margin-top:72px;border-block-start:1px solid var(--border-soft);
+  padding:30px 0 40px;color:var(--muted);font-size:.8125rem;
+}
+.foot-inner{display:flex;flex-wrap:wrap;gap:18px;align-items:center;justify-content:space-between}
+.foot-inner .widget{margin:0}
+.site-foot ul{display:flex;flex-wrap:wrap;gap:16px;list-style:none;margin:0;padding:0}
+.site-foot a{color:var(--muted)}
+.site-foot a:hover{color:var(--text)}
+
+/* ===== error / status ===== */
+.status-msg{border:1px solid var(--border);border-radius:var(--radius);padding:18px 20px;margin:40px 0;max-width:var(--measure)}
+.status-msg h1{margin:0 0 8px;font-size:1.5rem}
+.status-msg p{margin:0;color:var(--muted)}
+
+/* ===== layout editor ===== */
+body#layout .head-inner{display:block}
+body#layout .site-head,body#layout .site-foot{position:static}
+body#layout .theme-toggle,body#layout .skip{display:none!important}
+
+@media (max-width:720px){
+  .head-inner{min-height:56px;gap:10px}
+  .main-nav a{padding:6px 8px;font-size:.875rem}
+  .page-intro{padding:38px 0 22px}
+  .pn{grid-template-columns:1fr}
+  .pn .next{text-align:start}
+}
+@media (max-width:560px){
+  .post-title{font-size:1.4rem}
+  .post-body h2{font-size:1.3125rem;margin-top:32px}
+  .item-title{font-size:1.0625rem}
+}
+/* ===== external link redirect screen ===== */
+.rdx{position:fixed;inset:0;z-index:9999;display:none;align-items:center;justify-content:center;padding:24px;background:rgba(8,12,22,.72)}
+.rdx[data-open="1"]{display:flex}
+.rdx-panel{width:100%;max-width:520px;background:var(--surface);color:var(--text);border:1px solid var(--border);border-radius:var(--radius);padding:28px 26px;box-shadow:0 24px 60px rgba(0,0,0,.35);text-align:center}
+.rdx-k{margin:0 0 6px;font-size:.8125rem;font-weight:700;color:var(--muted)}
+.rdx-host{margin:0 0 4px;font-size:1.5rem;font-weight:800;color:var(--text);word-break:break-all}
+.rdx-url{margin:0 0 18px;font-size:.8125rem;color:var(--muted);word-break:break-all;direction:ltr}
+.rdx-count{margin:0 0 18px;font-size:.9375rem;color:var(--text)}
+.rdx-count b{font-size:1.25rem;color:var(--accent)}
+.rdx-actions{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.rdx-go{display:inline-block;background:var(--accent);color:#fff;text-decoration:none;font-weight:700;padding:11px 22px;border-radius:10px}
+.rdx-go:hover{opacity:.92;color:#fff}
+.rdx-back{display:inline-block;background:transparent;color:var(--text);border:1px solid var(--border);font-weight:700;padding:11px 22px;border-radius:10px;cursor:pointer;font-family:inherit;font-size:inherit}
+.rdx-msg{margin:0 0 18px;font-size:.9375rem;color:#f87171;font-weight:700}
+body.rdx-open{overflow:hidden}
+
+]]></b:skin>
+
+<b:template-skin><![CDATA[
+body#layout{min-width:0!important}
+body#layout .wrap{max-width:none!important;padding:0!important}
+body#layout .site-head,body#layout .site-foot{background:none!important;border:0!important}
+body#layout .widget{display:block!important;width:auto!important;float:none!important;position:static!important}
+body#layout .head-inner,body#layout .foot-inner{display:block!important}
+]]></b:template-skin>
+<style>
+.site-search{display:flex;margin-inline-start:auto}
+.site-search input{background:var(--surface);color:var(--text);border:1px solid var(--border);border-radius:999px;padding:7px 12px;font:inherit;font-size:14px;width:170px}
+.site-search input:focus{outline:none;border-color:var(--accent)}
+.site-search input::placeholder{color:var(--muted)}
+@media(max-width:640px){.site-search{order:9;width:100%;margin-inline-start:0}.site-search input{width:100%}}
+</style>
+</head>
+
+<body>
+<a class='skip' href='#main'>تخطَّ إلى المحتوى</a>
+
+<header class='site-head'>
+  <div class='wrap head-inner'>
+    <b:section class='site-brand' id='header' maxwidgets='1' name='Header' showaddelement='yes'>
+      <b:widget id='Header1' locked='true' title='Header' type='Header' version='2' visible='true'>
+        <b:widget-settings>
+          <b:widget-setting name='displayUrl'/>
+          <b:widget-setting name='displayHeight'>0</b:widget-setting>
+          <b:widget-setting name='sectionWidth'>-1</b:widget-setting>
+          <b:widget-setting name='useImage'>false</b:widget-setting>
+          <b:widget-setting name='shrinkToFit'>false</b:widget-setting>
+          <b:widget-setting name='imagePlacement'>BEHIND</b:widget-setting>
+          <b:widget-setting name='displayWidth'>0</b:widget-setting>
+        </b:widget-settings>
+        <b:includable id='main'>
+          <b:if cond='data:view.isHomepage'>
+            <h1 class='wordmark'>
+              <a expr:href='data:blog.homepageUrl'>
+                <b:if cond='data:image'>
+                  <img expr:alt='data:title' expr:src='data:image'/>
+                <b:else/>
+                  <span aria-hidden='true' class='mark'/><span><data:title/></span>
+                </b:if>
+              </a>
+            </h1>
+          <b:else/>
+            <div class='wordmark'>
+              <a expr:href='data:blog.homepageUrl'>
+                <b:if cond='data:image'>
+                  <img expr:alt='data:title' expr:src='data:image'/>
+                <b:else/>
+                  <span aria-hidden='true' class='mark'/><span><data:title/></span>
+                </b:if>
+              </a>
+            </div>
+          </b:if>
+        </b:includable>
+      </b:widget>
+    </b:section>
+
+    <b:section class='header-nav' id='nav' maxwidgets='1' name='Navigation Menu' showaddelement='yes'>
+      <b:widget id='LinkList1' locked='false' title='' type='LinkList' version='2' visible='true'>
+        <b:widget-settings>
+          <b:widget-setting name='sorting'>NONE</b:widget-setting>
+          <b:widget-setting name='text-0'>الرئيسية</b:widget-setting>
+          <b:widget-setting name='link-0'>/</b:widget-setting>
+        </b:widget-settings>
+        <b:includable id='main'>
+          <nav class='main-nav'>
+            <ul>
+              <b:loop values='data:links' var='link'>
+                <li><a expr:href='data:link.target'><data:link.name/></a></li>
+              </b:loop>
+            </ul>
+          </nav>
+        </b:includable>
+      </b:widget>
+    </b:section>
+
+    <form action='/search' class='site-search' method='get' role='search'>
+      <input aria-label='بحث في المدونة' name='q' placeholder='بحث…' type='search'/>
+    </form>
+
+    <button aria-label='تبديل الوضع الليلي' class='theme-toggle' id='theme-toggle' title='تبديل الوضع الليلي' type='button'>
+      <svg aria-hidden='true' class='moon' viewBox='0 0 24 24'><path d='M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z'/></svg>
+      <svg aria-hidden='true' class='sun' viewBox='0 0 24 24'><circle cx='12' cy='12' r='4'/><path d='M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4'/></svg>
+    </button>
+  </div>
+</header>
+
+<main class='wrap' id='main'>
+  <b:section class='main-posts' id='main-posts' name='Posts' showaddelement='yes'>
+    <b:widget id='Blog1' locked='true' title='Posts' type='Blog' version='2' visible='true'>
+      <b:widget-settings>
+        <b:widget-setting name='showDateHeader'>false</b:widget-setting>
+        <b:widget-setting name='showShareButtons'>false</b:widget-setting>
+        <b:widget-setting name='showAuthor'>true</b:widget-setting>
+        <b:widget-setting name='showTimestamp'>true</b:widget-setting>
+        <b:widget-setting name='showLabels'>true</b:widget-setting>
+        <b:widget-setting name='showCommentLink'>true</b:widget-setting>
+        <b:widget-setting name='showBacklinks'>false</b:widget-setting>
+        <b:widget-setting name='showInlineAds'>false</b:widget-setting>
+        <b:widget-setting name='showReactions'>false</b:widget-setting>
+        <b:widget-setting name='showAuthorProfile'>false</b:widget-setting>
+        <b:widget-setting name='style.layout'>1x1</b:widget-setting>
+        <b:widget-setting name='style.unittype'>TextAndImage</b:widget-setting>
+      </b:widget-settings>
+      <b:includable id='main'>
+
+        <b:if cond='data:view.isError'>
+          <div class='status-msg'>
+            <h1>404</h1>
+            <p>الصفحة غير موجودة.</p>
+            <p><a expr:href='data:blog.homepageUrl'>العودة إلى الرئيسية</a></p>
+          </div>
+
+        <b:elseif cond='data:view.isMultipleItems'/>
+
+          <b:if cond='data:view.isHomepage'>
+            <b:if cond='data:blog.metaDescription'>
+              <div class='page-intro'><p class='page-intro-text'><data:blog.metaDescription/></p></div>
+            </b:if>
+          <b:else/>
+            <div class='page-intro'>
+              <b:if cond='data:view.isLabelSearch'>
+                <h1><data:view.search.label/></h1>
+              <b:elseif cond='data:view.isSearch and data:view.search.query'/>
+                <h1>نتائج البحث عن: <data:view.search.query/></h1>
+              <b:elseif cond='data:blog.pageName'/>
+                <h1><data:blog.pageName/></h1>
+              </b:if>
+            </div>
+          </b:if>
+
+          <div class='post-list'>
+            <b:loop values='data:posts' var='post'>
+              <a class='item' expr:href='data:post.url'>
+                <div class='item-meta'>
+                  <time expr:datetime='data:post.date.iso8601'><data:post.date/></time>
+                  <span class='reading-time' expr:data-chars='data:post.body.length'><span class='dot-sep'/><span class='rt-text'/></span>
+                  <b:if cond='data:post.labels'>
+                    <b:with value='data:post.labels.first' var='label'>
+                      <span class='dot-sep'/><span class='chip'><data:label.name/></span>
+                    </b:with>
+                  </b:if>
+                </div>
+                <h2 class='item-title'><data:post.title/></h2>
+                <b:if cond='data:post.snippets.short'>
+                  <p class='item-excerpt'><data:post.snippets.short/></p>
+                </b:if>
+              </a>
+            </b:loop>
+          </div>
+
+          <nav class='pager'>
+            <b:if cond='data:newerPageUrl'>
+              <a expr:href='data:newerPageUrl'>مقالات أحدث</a>
+            <b:else/>
+              <span/>
+            </b:if>
+            <b:if cond='data:olderPageUrl'>
+              <a expr:href='data:olderPageUrl'>مقالات أقدم</a>
+            </b:if>
+          </nav>
+
+        <b:else/>
+
+          <b:loop values='data:posts' var='post'>
+            <article class='post'>
+
+              <b:if cond='data:view.isPost'>
+                <nav class='crumbs'>
+                  <a expr:href='data:blog.homepageUrl'>الرئيسية</a>
+                  <b:if cond='data:post.labels'>
+                    <b:with value='data:post.labels.first' var='crumbLabel'>
+                      <span>›</span>
+                      <a expr:href='data:crumbLabel.url'><data:crumbLabel.name/></a>
+                    </b:with>
+                  </b:if>
+                </nav>
+              </b:if>
+
+              <b:if cond='data:post.title'>
+                <h1 class='post-title'><data:post.title/></h1>
+              </b:if>
+
+              <div class='post-meta'>
+                <time expr:datetime='data:post.date.iso8601'><data:post.date/></time>
+                <b:if cond='data:view.isPost'>
+                  <span class='dot-sep'/><span class='reading-time' id='reading-time'/>
+                </b:if>
+                <b:if cond='data:post.author.name'>
+                  <span class='dot-sep'/><span><data:post.author.name/></span>
+                </b:if>
+              </div>
+
+              <div class='post-body' id='post-body'>
+                <data:post.body/>
+              </div>
+
+              <b:if cond='data:post.labels'>
+                <div class='post-labels'>
+                  <b:loop values='data:post.labels' var='postLabel'>
+                    <a expr:href='data:postLabel.url'><data:postLabel.name/></a>
+                  </b:loop>
+                </div>
+              </b:if>
+
+              <b:if cond='data:view.isPost and data:post.labels'>
+                <b:loop values='data:post.labels' var='seriesLabel' index='labelIndex'>
+                  <b:if cond='data:labelIndex == 0'>
+                    <aside class='series' expr:data-label='data:seriesLabel.name' id='series-box' hidden='hidden'>
+                      <p class='series-k'>ضمن سلسلة: <a expr:href='data:seriesLabel.url'><data:seriesLabel.name/></a></p>
+                      <ol id='series-list'/>
+                    </aside>
+                  </b:if>
+                </b:loop>
+              </b:if>
+
+              <b:if cond='data:view.isPost'>
+                <div class='share'>
+                  <span class='share-label'>شارك المقال:</span>
+                  <a class='share-btn tw' expr:href='&quot;https://twitter.com/intent/tweet?url=&quot; + data:post.url.canonical + &quot;&amp;text=&quot; + data:post.title' rel='noopener' target='_blank' title='X'><svg aria-hidden='true' viewBox='0 0 24 24'><path d='M14.234 10.162 22.977 0h-2.072l-7.591 8.824L7.251 0H.258l9.168 13.343L.258 24H2.33l8.016-9.318L16.749 24h6.993zm-2.837 3.299-.929-1.329L3.076 1.56h3.182l5.965 8.532.929 1.329 7.754 11.09h-3.182z'/></svg></a>
+                  <a class='share-btn fb' expr:href='&quot;https://www.facebook.com/sharer/sharer.php?u=&quot; + data:post.url.canonical' rel='noopener' target='_blank' title='Facebook'><svg aria-hidden='true' viewBox='0 0 24 24'><path d='M9.101 23.691v-7.98H6.627v-3.667h2.474v-1.58c0-4.085 1.848-5.978 5.858-5.978.401 0 .955.042 1.468.103a8.68 8.68 0 0 1 1.141.195v3.325a8.623 8.623 0 0 0-.653-.036 26.805 26.805 0 0 0-.733-.009c-.707 0-1.259.096-1.675.309a1.686 1.686 0 0 0-.679.622c-.258.42-.374.995-.374 1.752v1.297h3.919l-.386 2.103-.287 1.564h-3.246v8.245C19.396 23.238 24 18.179 24 12.044c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.628 3.874 10.35 9.101 11.647Z'/></svg></a>
+                  <a class='share-btn tg' expr:href='&quot;https://t.me/share/url?url=&quot; + data:post.url.canonical' rel='noopener' target='_blank' title='Telegram'><svg aria-hidden='true' viewBox='0 0 24 24'><path d='M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z'/></svg></a>
+                  <a class='share-btn wa' expr:href='&quot;https://wa.me/?text=&quot; + data:post.title + &quot;%20&quot; + data:post.url.canonical' rel='noopener' target='_blank' title='WhatsApp'><svg aria-hidden='true' viewBox='0 0 24 24'><path d='M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z'/></svg></a>
+                  <button class='share-btn cp' expr:data-copy='data:post.url.canonical' title='نسخ الرابط' type='button'><svg aria-hidden='true' viewBox='0 0 24 24'><path d='M3.9 12c0-1.71 1.39-3.1 3.1-3.1h4V7H7a5 5 0 0 0 0 10h4v-1.9H7c-1.71 0-3.1-1.39-3.1-3.1zM8 13h8v-2H8v2zm9-6h-4v1.9h4c1.71 0 3.1 1.39 3.1 3.1s-1.39 3.1-3.1 3.1h-4V17h4a5 5 0 0 0 0-10z'/></svg></button>
+                </div>
+              </b:if>
+
+              <b:if cond='data:post.author.name'>
+                <div class='author'>
+                  <span aria-hidden='true' class='author-avatar'>
+                    <b:if cond='data:post.author.authorPhoto.image'>
+                      <img expr:alt='data:post.author.name' expr:src='data:post.author.authorPhoto.image' loading='lazy'/>
+                    <b:else/>
+                      <b:eval expr='snippet(data:post.author.name, { length: 1, ellipsis: false })'/>
+                    </b:if>
+                  </span>
+                  <div>
+                    <span class='author-name'><data:post.author.name/></span>
+                    <b:if cond='data:post.author.aboutMe'>
+                      <p class='author-bio'><data:post.author.aboutMe/></p>
+                    </b:if>
+                    <b:if cond='data:post.author.profileUrl'>
+                      <a class='author-link' expr:href='data:post.author.profileUrl' rel='noopener' target='_blank'>الملف الشخصي</a>
+                    </b:if>
+                  </div>
+                </div>
+              </b:if>
+
+              <b:if cond='data:view.isPost'>
+                <nav class='pn' expr:data-url='data:post.url'/>
+              </b:if>
+
+              <b:if cond='data:view.isPost and data:post.allowComments'>
+                <section class='comments' id='comments'>
+                  <h3>التعليقات (<data:post.numberOfComments/>)</h3>
+                  <b:if cond='data:post.comments'>
+                    <b:loop values='data:post.comments' var='comment'>
+                      <div class='comment'>
+                        <span class='comment-author'><data:comment.author/></span>
+                        <span class='comment-date'><data:comment.timestamp/></span>
+                        <p class='comment-body'><data:comment.body/></p>
+                      </div>
+                    </b:loop>
+                  </b:if>
+                  <b:if cond='data:post.commentFormIframeSrc'>
+                    <iframe allowtransparency='true' class='comment-form' expr:src='data:post.commentFormIframeSrc' height='380' id='comment-editor' loading='lazy' name='comment-editor' title='نموذج التعليق' width='100%'/>
+                  </b:if>
+                </section>
+              </b:if>
+
+            </article>
+          </b:loop>
+
+        </b:if>
+
+      </b:includable>
+    </b:widget>
+  </b:section>
+</main>
+
+<footer class='site-foot'>
+  <div class='wrap foot-inner'>
+    <b:section class='footer-links' id='footer-links' maxwidgets='2' name='Footer Links' showaddelement='yes'>
+      <b:widget id='LinkList2' locked='false' title='' type='LinkList' version='2' visible='true'>
+        <b:widget-settings>
+          <b:widget-setting name='sorting'>NONE</b:widget-setting>
+          <b:widget-setting name='text-0'>RSS</b:widget-setting>
+          <b:widget-setting name='link-0'>/feeds/posts/default</b:widget-setting>
+        </b:widget-settings>
+        <b:includable id='main'>
+          <ul>
+            <b:loop values='data:links' var='link'>
+              <li><a expr:href='data:link.target'><data:link.name/></a></li>
+            </b:loop>
+          </ul>
+        </b:includable>
+      </b:widget>
+    </b:section>
+    <div class='copyright'>&#169; <span id='foot-year'/> <data:blog.title/></div>
+  </div>
+</footer>
+
+<div class='rdx' id='rdx' data-open='0' role='dialog' aria-modal='true' aria-labelledby='rdx-host'>
+  <div class='rdx-panel'>
+    <p class='rdx-k'>أنت على وشك مغادرة هذه المدونة</p>
+    <p class='rdx-host' id='rdx-host'/>
+    <p class='rdx-url' id='rdx-url'/>
+    <p class='rdx-count' id='rdx-count'/>
+    <p class='rdx-msg' id='rdx-msg' hidden='hidden'/>
+    <div class='rdx-actions'>
+      <a class='rdx-go' href='#' id='rdx-go' rel='noopener noreferrer'>اذهب الآن</a>
+      <button class='rdx-back' id='rdx-back' type='button'>رجوع</button>
+    </div>
+  </div>
+</div>
+
+<script type='text/javascript'>
+//<![CDATA[
+(function () {
+  'use strict';
+
+  /* ---- theme toggle ---- */
+  var root = document.documentElement;
+  var KEY = 'ui-theme';
+  try {
+    var saved = localStorage.getItem(KEY);
+    if (saved) { root.setAttribute('data-theme', saved); }
+  } catch (e) {}
+  var toggle = document.getElementById('theme-toggle');
+  if (toggle) {
+    toggle.addEventListener('click', function () {
+      var next = root.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
+      root.setAttribute('data-theme', next);
+      try { localStorage.setItem(KEY, next); } catch (e) {}
+    });
+  }
+
+  /* ---- footer year ---- */
+  var y = document.getElementById('foot-year');
+  if (y) { y.textContent = new Date().getFullYear(); }
+
+  /* ---- reading time ---- */
+  function minutesFromChars(c) { return Math.max(1, Math.round(c / 900)); }
+  var cards = document.querySelectorAll('.reading-time[data-chars]');
+  Array.prototype.forEach.call(cards, function (el) {
+    var c = parseInt(el.getAttribute('data-chars'), 10);
+    var label = el.querySelector('.rt-text');
+    if (c > 0 && label) { label.textContent = minutesFromChars(c) + ' دقائق قراءة'; }
+    else { el.parentNode.removeChild(el); }
+  });
+  var rt = document.getElementById('reading-time');
+  var body = document.getElementById('post-body');
+  if (rt && body) {
+    var words = (body.textContent || '').trim().split(/\s+/).length;
+    rt.textContent = Math.max(1, Math.round(words / 180)) + ' دقائق قراءة';
+  }
+
+  /* ---- code blocks: bar, language, copy, highlight ---- */
+  var KEYWORDS = ('await async break case catch class const continue default delete do else export extends false finally for from function if import in instanceof let new null of return static super switch this throw true try typeof undefined var void while yield '
+    + 'def elif except lambda None True False and or not is pass raise with as assert del global nonlocal '
+    + 'echo elseif endif foreach endforeach fn namespace use require include public private protected readonly abstract trait interface match isset unset array list echo print '
+    + 'if then fi elif else for while do done case esac function local export return '
+    + 'sudo apt apt-get pip pip3 docker docker-compose git cd ls echo chmod chown curl wget npm npx node python python3 brew systemctl ssh scp mkdir rm cp mv cat grep sed awk source make yarn pnpm tar unzip zip install run build ps kill top env set unset trap read shift').split(' ');
+  var KW = {};
+  KEYWORDS.forEach(function (w) { if (w) { KW[w] = 1; } });
+  var LANGS = { js: 1, javascript: 1, ts: 1, typescript: 1, php: 1, py: 1, python: 1, sh: 1, bash: 1, shell: 1, json: 1 };
+
+  function detectLang(text) {
+    var t = (text || '').trim();
+    if (!t) { return ''; }
+    var first = t.split('\n')[0];
+    if (/^#!\s*\/(usr\/bin\/)?env\s+(ba|z)?sh/.test(first) || /^#!\s*\/bin\/(ba|z)?sh/.test(first)) { return 'bash'; }
+    if (/^(sudo|apt|apt-get|pip|pip3|docker|docker-compose|git|cd|ls|echo|chmod|chown|curl|wget|npm|npx|node|python|python3|brew|systemctl|ssh|scp|mkdir|rm|cp|mv|cat|grep|sed|awk|export|source|make|yarn|pnpm|composer|php|mysql|psql|tar|unzip|zip)\s/m.test(t)) { return 'bash'; }
+    if (/\b(const|let|var|function|=>|console\.log|document\.|window\.|require\(|export default)\b/.test(t)) { return 'javascript'; }
+    if (/^\s*(def|class)\s+\w+|\bimport\s+\w+|\bprint\(/m.test(t)) { return 'python'; }
+    if (/<\/?[a-z][\w-]*(\s|>)/i.test(t) && /<\/(div|p|span|a|ul|li|section|header|footer)>/i.test(t)) { return 'html'; }
+    return '';
+  }
+
+  function esc(t) { return t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+
+  function highlight(code) {
+    var re = /(\/\*[\s\S]*?\*\/|\/\/[^\n]*|#[^\n]*)|("(?:[^"\\\n]|\\.)*"|'(?:[^'\\\n]|\\.)*'|`(?:[^`\\]|\\.)*`)|\b(\d+(?:\.\d+)?)\b|([A-Za-z_$][A-Za-z0-9_$]*)/g;
+    var out = '', last = 0, m;
+    while ((m = re.exec(code))) {
+      out += esc(code.slice(last, m.index));
+      if (m[1]) { out += '<span class="tok-c">' + esc(m[1]) + '</span>'; }
+      else if (m[2]) { out += '<span class="tok-s">' + esc(m[2]) + '</span>'; }
+      else if (m[3]) { out += '<span class="tok-n">' + esc(m[3]) + '</span>'; }
+      else if (m[4]) {
+        var w = m[4];
+        if (KW[w]) { out += '<span class="tok-k">' + esc(w) + '</span>'; }
+        else if (code.charAt(re.lastIndex) === '(') { out += '<span class="tok-f">' + esc(w) + '</span>'; }
+        else { out += esc(w); }
+      }
+      last = re.lastIndex;
+    }
+    return out + esc(code.slice(last));
+  }
+
+  function copyText(text, btn) {
+    var done = function () {
+      var old = btn.textContent;
+      btn.textContent = 'تم';
+      setTimeout(function () { btn.textContent = old; }, 1400);
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(done).catch(done);
+    } else {
+      var t = document.createElement('textarea');
+      t.value = text; document.body.appendChild(t); t.select();
+      try { document.execCommand('copy'); } catch (e) {}
+      document.body.removeChild(t); done();
+    }
+  }
+
+  Array.prototype.forEach.call(document.querySelectorAll('.post-body pre'), function (pre) {
+    var code = pre.querySelector('code') || pre;
+    var raw = code.textContent;
+    var cls = code.className || '';
+    var m = cls.match(/language-([A-Za-z0-9+#-]+)/);
+    var lang = m ? m[1].toLowerCase() : '';
+    if (!lang) { lang = detectLang(raw); }
+
+    var fig = document.createElement('figure');
+    fig.className = 'code';
+    var bar = document.createElement('div');
+    bar.className = 'code-bar';
+    var lab = document.createElement('span');
+    lab.className = 'code-lang';
+    lab.textContent = lang || 'code';
+    var btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'code-copy';
+    btn.textContent = 'نسخ';
+    bar.appendChild(lab);
+    bar.appendChild(btn);
+    pre.parentNode.insertBefore(fig, pre);
+    fig.appendChild(bar);
+    fig.appendChild(pre);
+
+    if (LANGS[lang]) {
+      try { code.innerHTML = highlight(raw); } catch (e) {}
+    }
+    btn.addEventListener('click', function () { copyText(raw, btn); });
+  });
+
+  /* ---- copy link buttons ---- */
+  Array.prototype.forEach.call(document.querySelectorAll('.share-btn.cp[data-copy]'), function (b) {
+    b.addEventListener('click', function () { copyText(b.getAttribute('data-copy'), b); });
+  });
+
+  /* ---- series index from the post's first label ---- */
+  var seriesBox = document.getElementById('series-box');
+  if (seriesBox) {
+    var label = seriesBox.getAttribute('data-label');
+    window.renderSeries = function (json) {
+      var entries = (json && json.feed && json.feed.entry) || [];
+      if (entries.length < 2) { seriesBox.parentNode.removeChild(seriesBox); return; }
+      var list = document.getElementById('series-list');
+      var here = location.href.split('#')[0].split('?')[0];
+      entries.reverse();
+      entries.forEach(function (entry) {
+        var link = '';
+        (entry.link || []).forEach(function (l) { if (l.rel === 'alternate') { link = l.href; } });
+        var title = entry.title && entry.title.$t ? entry.title.$t : '';
+        if (!link || !title) { return; }
+        var li = document.createElement('li');
+        if (link === here) {
+          li.className = 'is-current';
+          li.textContent = title;
+        } else {
+          var a = document.createElement('a');
+          a.href = link; a.textContent = title;
+          li.appendChild(a);
+        }
+        list.appendChild(li);
+      });
+      seriesBox.removeAttribute('hidden');
+    };
+    var sc = document.createElement('script');
+    sc.src = '/feeds/posts/summary/-/' + encodeURIComponent(label) + '?alt=json-in-script&max-results=20&callback=renderSeries';
+    document.body.appendChild(sc);
+  }
+
+  /* ---- external link redirect screen ---- */
+  (function () {
+    var screen = document.getElementById('rdx');
+    if (!screen) { return; }
+    var cs = window.getComputedStyle(document.documentElement);
+    function num(name, fallback) {
+      var v = parseFloat(cs.getPropertyValue(name));
+      return isNaN(v) ? fallback : v;
+    }
+    var isOn = num('--rdx-on', 1) >= 1;
+    var delay = Math.max(0, Math.round(num('--rdx-delay', 3)));
+    var hostEl = document.getElementById('rdx-host');
+    var urlEl = document.getElementById('rdx-url');
+    var countEl = document.getElementById('rdx-count');
+    var msgEl = document.getElementById('rdx-msg');
+    var goEl = document.getElementById('rdx-go');
+    var backEl = document.getElementById('rdx-back');
+    var ticker = null;
+
+    function noindex() {
+      if (document.querySelector('meta[name="robots"][data-rdx]')) { return; }
+      var m = document.createElement('meta');
+      m.setAttribute('name', 'robots');
+      m.setAttribute('content', 'noindex,nofollow');
+      m.setAttribute('data-rdx', '1');
+      document.head.appendChild(m);
+    }
+    function parse(raw) {
+      var p = null;
+      try { p = new URL(raw, location.href); } catch (e) { return null; }
+      if (p.protocol !== 'http:' && p.protocol !== 'https:') { return null; }
+      return p;
+    }
+    function close() {
+      if (ticker) { clearInterval(ticker); ticker = null; }
+      screen.setAttribute('data-open', '0');
+      document.body.classList.remove('rdx-open');
+    }
+    function reject(raw) {
+      noindex();
+      hostEl.textContent = 'رابط غير صالح';
+      urlEl.textContent = String(raw).slice(0, 300);
+      countEl.textContent = '';
+      msgEl.removeAttribute('hidden');
+      msgEl.textContent = 'الصفحة تقبل روابط http و https فقط، ولا تحول أي نوع آخر.';
+      goEl.setAttribute('hidden', 'hidden');
+      screen.setAttribute('data-open', '1');
+      document.body.classList.add('rdx-open');
+      if (backEl) { backEl.focus(); }
+    }
+    function open(p) {
+      noindex();
+      hostEl.textContent = p.host;
+      urlEl.textContent = p.href;
+      msgEl.setAttribute('hidden', 'hidden');
+      goEl.removeAttribute('hidden');
+      goEl.setAttribute('href', p.href);
+      goEl.setAttribute('rel', 'noopener noreferrer');
+      screen.setAttribute('data-open', '1');
+      document.body.classList.add('rdx-open');
+      var left = delay;
+      if (ticker) { clearInterval(ticker); ticker = null; }
+      if (left <= 0) { location.replace(p.href); return; }
+      countEl.textContent = '';
+      var b = document.createElement('b');
+      b.textContent = String(left);
+      countEl.appendChild(document.createTextNode('سيتم تحويلك بعد '));
+      countEl.appendChild(b);
+      countEl.appendChild(document.createTextNode(' ثانية'));
+      ticker = setInterval(function () {
+        left = left - 1;
+        if (left <= 0) { clearInterval(ticker); ticker = null; location.replace(p.href); return; }
+        b.textContent = String(left);
+      }, 1000);
+      if (backEl) { backEl.focus(); }
+    }
+    if (backEl) { backEl.addEventListener('click', function () { close(); }); }
+
+    if (isOn) {
+      document.addEventListener('click', function (e) {
+        if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) { return; }
+        var a = e.target && e.target.closest ? e.target.closest('a[href]') : null;
+        if (!a || a.id === 'rdx-go') { return; }
+        var raw = a.getAttribute('href');
+        if (!raw || raw.charAt(0) === '#' || /^(mailto:|tel:|javascript:|data:|file:|vbscript:)/i.test(raw)) { return; }
+        var p = parse(raw);
+        if (!p || p.host === location.host) { return; }
+        e.preventDefault();
+        open(p);
+      }, false);
+    }
+
+    var raw2 = null;
+    try { raw2 = new URLSearchParams(location.search).get('go'); } catch (e) { raw2 = null; }
+    if (raw2) {
+      var p2 = parse(raw2);
+      if (!p2) { reject(raw2); }
+      else if (p2.host === location.host) { location.replace(p2.href); }
+      else { open(p2); }
+    }
+  })();
+
+
+  /* ---- previous / next post from the blog feed ---- */
+  (function () {
+    var nav = document.querySelector('.pn');
+    if (!nav) { return; }
+    var here = (nav.getAttribute('data-url') || location.href).split('?')[0].replace(/\/$/, '');
+    window.__satrPN = function (json) {
+      try {
+        var entries = (json.feed && json.feed.entry) || [];
+        var items = [], i = -1;
+        for (var k = 0; k < entries.length; k++) {
+          var alt = '';
+          var links = entries[k].link || [];
+          for (var j = 0; j < links.length; j++) {
+            if (links[j].rel === 'alternate') { alt = links[j].href; break; }
+          }
+          if (!alt) { continue; }
+          items.push({ url: alt, title: entries[k].title.$t });
+          if (alt.split('?')[0].replace(/\/$/, '') === here) { i = items.length - 1; }
+        }
+        if (i < 0) { return; }
+        function add(item, cls, k1) {
+          if (!item) { return; }
+          var a = document.createElement('a');
+          if (cls) { a.className = cls; }
+          a.href = item.url;
+          var s1 = document.createElement('span');
+          s1.className = 'pn-k'; s1.textContent = k1;
+          var s2 = document.createElement('span');
+          s2.className = 'pn-t'; s2.textContent = item.title;
+          a.appendChild(s1); a.appendChild(s2);
+          nav.appendChild(a);
+        }
+        add(items[i - 1], '', 'التالي');
+        add(items[i + 1], 'next', 'السابق');
+      } catch (e) {}
+    };
+    var sc = document.createElement('script');
+    sc.src = '/feeds/posts/default?alt=json-in-script&max-results=150&callback=__satrPN';
+    document.body.appendChild(sc);
+  })();
+
+})();
+//]]>
+</script>
+
+</body>
+</html>

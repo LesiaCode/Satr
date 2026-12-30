@@ -2,9 +2,15 @@
 
 ثيم خفيف لمدونات المحتوى: مقالات، ملخصات، أو مدونة شخصية. الوضع الداكن هو الافتراضي، والفاتح بديل بزر واحد. بلا سايدبار، بلا ودجت زائدة، وبلا أي طلب خارجي.
 
-- **الإصدار:** 1.0.0
+- **الإصدار:** 1.2.0
 - **الترخيص:** MIT (ملف `LICENSE`)
 - **المتطلبات:** Blogger layouts version 3 (أي مدونة حديثة)
+
+## جديد في 1.2
+
+- `lang` على `<html>` بقى من لغة المدونة (`expr:lang`)، مش `dir` بس.
+- إعداد `share.image` (نوع string، من غير فورم في التخصيص): صورة احتياطية لـ`og:image` و`twitter:image` لما المقال ملوش صورة. تتعدّل من قيمة الـ`value` في **تعديل HTML**.
+- فورم بحث في الهيدر بيستخدم صفحة نتائج المدونة نفسها.
 
 ## التركيب
 
@@ -69,7 +75,7 @@ MIT — استخدمه وعدّله وأعد توزيعه، مع الإبقاء 
 
 A light Blogger theme for content blogs: articles, summaries, a personal journal. Dark mode is the default, light mode is one button away. No sidebar, no extra widgets, no external requests.
 
-- **Version:** 1.0.0
+- **Version:** 1.2.0
 - **License:** MIT (see `LICENSE`)
 - **Requires:** Blogger layouts version 3 (any current blog)
 
@@ -97,6 +103,12 @@ A light Blogger theme for content blogs: articles, summaries, a personal journal
 - **Navigation Menu** (LinkList) — top navigation links.
 - **Blog** — the post list and post pages.
 - **Footer Links** (LinkList) — footer links.
+
+## What's new in 1.2
+
+- `<html>` now carries `lang` from the blog locale, not just `dir`.
+- `share.image` setting (string variable, no Theme Designer form): fallback image for `og:image` and `twitter:image` when a post has none. Edit the `value` attribute in Edit HTML.
+- A header search form that uses the blog's own search results page.
 
 ## Features
 
